@@ -1,0 +1,1029 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Para Ann - De Edgar</title>
+
+  <style>
+    :root {
+      --rojo-profundo: #5f0009;
+      --rojo-texto: #82000f;
+      --rosa: #ff4f93;
+      --rosa-brillo: #ff7bb3;
+      --papel: #fff3df;
+      --dorado: #ffd88a;
+      --blanco: #ffffff;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      min-height: 100%;
+      font-family: Arial, Helvetica, sans-serif;
+      background: var(--rojo-profundo);
+      overflow-x: hidden;
+    }
+
+    body {
+      user-select: none;
+    }
+
+    .pantalla {
+      width: 100%;
+      min-height: 100vh;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .oculto {
+      display: none !important;
+    }
+
+    /* =========================
+       FONDO GENERAL
+    ========================== */
+
+    .fondo-romantico {
+      position: fixed;
+      inset: 0;
+      background:
+        radial-gradient(circle at 50% 25%, rgba(255, 140, 170, 0.28), transparent 28%),
+        radial-gradient(circle at 10% 90%, rgba(255, 95, 135, 0.18), transparent 30%),
+        radial-gradient(circle at 90% 75%, rgba(255, 200, 220, 0.13), transparent 28%),
+        linear-gradient(180deg, #b00016 0%, #82000f 44%, #520007 100%);
+      z-index: 0;
+    }
+
+    .brillos {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 1;
+      overflow: hidden;
+    }
+
+    .brillo-fondo {
+      position: absolute;
+      width: 4px;
+      height: 4px;
+      background: rgba(255, 235, 190, 0.9);
+      border-radius: 50%;
+      box-shadow: 0 0 12px rgba(255, 230, 170, 0.9);
+      animation: flotarBrillo var(--duracion) ease-in-out infinite;
+      animation-delay: var(--delay);
+      opacity: var(--opacidad);
+    }
+
+    .corazon-flotante {
+      position: fixed;
+      width: var(--tam);
+      height: var(--tam);
+      background: rgba(255, 75, 135, 0.9);
+      transform: rotate(-45deg);
+      z-index: 2;
+      opacity: 0.2;
+      animation: flotarCorazon var(--dur) ease-in-out infinite;
+      animation-delay: var(--delay);
+      pointer-events: none;
+    }
+
+    .corazon-flotante::before,
+    .corazon-flotante::after {
+      content: "";
+      position: absolute;
+      width: var(--tam);
+      height: var(--tam);
+      background: inherit;
+      border-radius: 50%;
+    }
+
+    .corazon-flotante::before {
+      top: calc(var(--tam) / -2);
+      left: 0;
+    }
+
+    .corazon-flotante::after {
+      top: 0;
+      left: calc(var(--tam) / 2);
+    }
+
+    /* =========================
+       PANTALLA INICIO
+    ========================== */
+
+    #pantallaInicio {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 24px;
+      z-index: 5;
+    }
+
+    .inicio-contenido {
+      position: relative;
+      z-index: 5;
+      width: min(92vw, 560px);
+      text-align: center;
+      color: white;
+    }
+
+    .titulo-inicio {
+      margin-bottom: 24px;
+      animation: aparecerSuave 1.2s ease both;
+    }
+
+    .titulo-inicio h1 {
+      margin: 0;
+      font-size: clamp(2.2rem, 8vw, 4.2rem);
+      color: white;
+      text-shadow:
+        0 0 12px rgba(255, 120, 170, 0.9),
+        0 0 28px rgba(255, 60, 120, 0.7);
+    }
+
+    .titulo-inicio p {
+      margin: 12px auto 0;
+      max-width: 420px;
+      font-size: clamp(1rem, 4vw, 1.25rem);
+      line-height: 1.5;
+      opacity: 0.95;
+      text-shadow: 0 3px 8px rgba(0,0,0,0.35);
+    }
+
+    /* =========================
+       CORAZÓN PRINCIPAL SVG
+    ========================== */
+
+    .corazon-boton {
+      position: relative;
+      width: min(72vw, 300px);
+      height: min(66vw, 275px);
+      margin: 0 auto;
+      cursor: pointer;
+      animation: latidoGrande 1.55s ease-in-out infinite;
+      filter:
+        drop-shadow(0 0 24px rgba(255, 80, 140, 0.95))
+        drop-shadow(0 20px 30px rgba(70, 0, 15, 0.42));
+    }
+
+    .halo-corazon {
+      position: absolute;
+      inset: -8%;
+      border-radius: 50%;
+      background:
+        radial-gradient(circle, rgba(255, 120, 175, 0.42), transparent 62%);
+      animation: halo 2s ease-in-out infinite;
+      z-index: 1;
+    }
+
+    .corazon-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 2;
+      overflow: visible;
+    }
+
+    .forma-corazon-svg {
+      fill: url(#gradienteCorazon);
+      stroke: rgba(255, 205, 225, 0.4);
+      stroke-width: 8;
+      filter: drop-shadow(0 14px 16px rgba(90, 0, 18, 0.28));
+    }
+
+    .brillo-corazon-svg {
+      fill: url(#brilloCorazon);
+      opacity: 0.95;
+    }
+
+    .brillo-corazon-svg-2 {
+      fill: rgba(255,255,255,0.22);
+      opacity: 0.7;
+    }
+
+    .texto-corazon {
+      position: absolute;
+      left: 50%;
+      top: 55%;
+      transform: translate(-50%, -50%);
+      z-index: 5;
+      color: white;
+      font-weight: 900;
+      font-size: clamp(1rem, 4vw, 1.35rem);
+      text-shadow:
+        0 3px 8px rgba(80,0,15,0.75),
+        0 0 10px rgba(255,255,255,0.35);
+      pointer-events: none;
+      white-space: nowrap;
+    }
+
+    .ayuda-inicio {
+      margin-top: 22px;
+      font-size: clamp(0.95rem, 3.5vw, 1.08rem);
+      opacity: 0.9;
+      animation: subirBajar 2s ease-in-out infinite;
+      text-shadow: 0 3px 8px rgba(0,0,0,0.35);
+    }
+
+    .explosion {
+      position: fixed;
+      width: 10px;
+      height: 10px;
+      pointer-events: none;
+      z-index: 20;
+    }
+
+    .particula {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: var(--tam);
+      height: var(--tam);
+      background: var(--color);
+      border-radius: 50%;
+      box-shadow: 0 0 14px var(--color);
+      animation: explotar 1.2s ease-out forwards;
+      transform: rotate(var(--rot));
+    }
+
+    /* =========================
+       PANTALLA CARTA
+    ========================== */
+
+    #pantallaCarta {
+      display: none;
+      padding: 24px 14px 42px;
+      z-index: 5;
+      overflow: visible;
+    }
+
+    .escena-carta {
+      position: relative;
+      z-index: 5;
+      min-height: calc(100vh - 66px);
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      padding-top: 20px;
+    }
+
+    .carta {
+      position: relative;
+      width: min(94vw, 740px);
+      padding: clamp(22px, 5vw, 46px);
+      border-radius: 24px;
+      background:
+        radial-gradient(circle at 20% 20%, rgba(255,255,255,0.7), transparent 22%),
+        linear-gradient(135deg, #fff8e8 0%, #f4e5c8 100%);
+      box-shadow:
+        0 26px 70px rgba(0,0,0,0.36),
+        inset 0 0 45px rgba(120,70,20,0.11);
+      overflow: hidden;
+      animation: salirDelCorazon 1.15s cubic-bezier(.16,1,.3,1) both;
+    }
+
+    .carta::before {
+      content: "";
+      position: absolute;
+      inset: 16px;
+      border-radius: 18px;
+      border: 5px solid rgba(180, 95, 95, 0.22);
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    .textura-papel {
+      position: absolute;
+      inset: 0;
+      opacity: 0.14;
+      pointer-events: none;
+      background-image:
+        linear-gradient(rgba(90, 50, 20, 0.2) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(90, 50, 20, 0.2) 1px, transparent 1px);
+      background-size: 10px 10px;
+    }
+
+    .sello-corazon {
+      position: absolute;
+      top: 22px;
+      left: 26px;
+      width: 58px;
+      height: 58px;
+      opacity: 0.9;
+      transform: rotate(-12deg);
+      filter: drop-shadow(0 7px 10px rgba(100,0,15,0.18));
+      z-index: 4;
+    }
+
+    .sello-corazon .mini-forma {
+      position: absolute;
+      left: 50%;
+      top: 55%;
+      width: 34px;
+      height: 34px;
+      background: linear-gradient(135deg, #ff4386, #b40018);
+      transform: translate(-50%, -50%) rotate(-45deg);
+    }
+
+    .sello-corazon .mini-forma::before,
+    .sello-corazon .mini-forma::after {
+      content: "";
+      position: absolute;
+      width: 34px;
+      height: 34px;
+      background: inherit;
+      border-radius: 50%;
+    }
+
+    .sello-corazon .mini-forma::before {
+      top: -17px;
+      left: 0;
+    }
+
+    .sello-corazon .mini-forma::after {
+      top: 0;
+      left: 17px;
+    }
+
+    .lazo {
+      position: absolute;
+      top: 22px;
+      right: 26px;
+      width: 122px;
+      height: 82px;
+      z-index: 4;
+      transform: rotate(8deg);
+      filter: drop-shadow(0 8px 8px rgba(60,0,10,0.25));
+    }
+
+    .lazo::before,
+    .lazo::after {
+      content: "";
+      position: absolute;
+      top: 15px;
+      width: 54px;
+      height: 40px;
+      background: linear-gradient(135deg, #bc001a, #78000d);
+      border-radius: 52% 10% 52% 10%;
+    }
+
+    .lazo::before {
+      left: 0;
+      transform: rotate(18deg);
+    }
+
+    .lazo::after {
+      right: 0;
+      transform: scaleX(-1) rotate(18deg);
+    }
+
+    .centro-lazo {
+      position: absolute;
+      left: 50%;
+      top: 26px;
+      width: 24px;
+      height: 24px;
+      transform: translateX(-50%) rotate(45deg);
+      background: #83000e;
+      border-radius: 6px;
+      z-index: 3;
+    }
+
+    .cola1,
+    .cola2 {
+      position: absolute;
+      top: 44px;
+      width: 20px;
+      height: 52px;
+      background: linear-gradient(180deg, #a20014, #62000a);
+      clip-path: polygon(0 0, 100% 0, 74% 100%, 50% 76%, 18% 100%);
+    }
+
+    .cola1 {
+      left: 38px;
+      transform: rotate(14deg);
+    }
+
+    .cola2 {
+      right: 38px;
+      transform: rotate(-14deg);
+    }
+
+    .contenido-carta {
+      position: relative;
+      z-index: 5;
+      padding: 6px;
+    }
+
+    .para-ti {
+      margin-top: clamp(70px, 10vw, 105px);
+      margin-bottom: 20px;
+      color: var(--rojo-texto);
+      font-family: "Brush Script MT", "Segoe Script", cursive;
+      font-size: clamp(3rem, 9vw, 5.6rem);
+      line-height: 1;
+      text-shadow: 0 3px 4px rgba(90, 0, 15, 0.12);
+    }
+
+    .subtitulo-carta {
+      margin-bottom: 24px;
+      color: rgba(130, 0, 15, 0.72);
+      font-weight: 700;
+      letter-spacing: 1px;
+      font-size: clamp(0.9rem, 3vw, 1rem);
+      text-transform: uppercase;
+    }
+
+    .mensaje-escrito {
+      color: var(--rojo-texto);
+      font-family: "Segoe Script", "Brush Script MT", cursive;
+      font-size: clamp(1.35rem, 4.8vw, 2.2rem);
+      line-height: 1.45;
+      white-space: pre-line;
+      word-break: break-word;
+      text-shadow: 0 1px 1px rgba(110,0,10,0.08);
+    }
+
+    .cursor {
+      display: inline-block;
+      width: 2px;
+      height: 1em;
+      background: var(--rojo-texto);
+      margin-left: 4px;
+      vertical-align: -2px;
+      animation: parpadear 0.8s infinite;
+    }
+
+    .firma {
+      margin-top: 24px;
+      color: var(--rojo-texto);
+      font-family: "Segoe Script", "Brush Script MT", cursive;
+      font-size: clamp(1.45rem, 5vw, 2.2rem);
+      opacity: 0;
+      transform: translateY(8px);
+      transition: all 0.7s ease;
+    }
+
+    .firma.mostrar {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .dedicatoria-final {
+      margin: 30px auto 0;
+      width: 100%;
+      max-width: 570px;
+      padding: 22px 18px;
+      border-radius: 26px;
+      text-align: center;
+      color: white;
+      background: rgba(86, 70, 62, 0.64);
+      backdrop-filter: blur(13px);
+      box-shadow:
+        0 16px 30px rgba(70,0,18,0.28),
+        inset 0 0 18px rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.12);
+    }
+
+    .dedicatoria-final h2 {
+      margin: 0 0 12px;
+      color: var(--rosa);
+      font-size: clamp(1.8rem, 6.5vw, 3rem);
+      line-height: 1.1;
+      text-shadow:
+        0 0 12px rgba(255,79,147,0.9),
+        0 0 28px rgba(255,79,147,0.55);
+    }
+
+    .dedicatoria-final p {
+      margin: 0;
+      font-size: clamp(1rem, 3.7vw, 1.22rem);
+      line-height: 1.55;
+      text-shadow: 0 2px 5px rgba(0,0,0,0.28);
+    }
+
+    .petalos {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 8;
+      overflow: hidden;
+    }
+
+    .petalo {
+      position: absolute;
+      top: -40px;
+      width: var(--s);
+      height: calc(var(--s) * 1.25);
+      background: radial-gradient(circle at 35% 25%, #ff9aaa, #c7001b 70%);
+      border-radius: 80% 0 80% 0;
+      opacity: var(--o);
+      animation: caerPetalo var(--d) linear infinite;
+      animation-delay: var(--delay);
+      filter: drop-shadow(0 4px 4px rgba(50,0,10,0.18));
+    }
+
+    /* =========================
+       ANIMACIONES
+    ========================== */
+
+    @keyframes aparecerSuave {
+      from {
+        opacity: 0;
+        transform: translateY(14px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes latidoGrande {
+      0%, 100% {
+        transform: scale(1);
+      }
+      45% {
+        transform: scale(1.07);
+      }
+      65% {
+        transform: scale(0.98);
+      }
+    }
+
+    @keyframes halo {
+      0%, 100% {
+        transform: scale(1);
+        opacity: 0.55;
+      }
+      50% {
+        transform: scale(1.15);
+        opacity: 1;
+      }
+    }
+
+    @keyframes subirBajar {
+      0%, 100% {
+        transform: translateY(0);
+      }
+      50% {
+        transform: translateY(-6px);
+      }
+    }
+
+    @keyframes explotar {
+      from {
+        opacity: 1;
+        transform: translate(0,0) scale(1);
+      }
+      to {
+        opacity: 0;
+        transform: translate(var(--x), var(--y)) scale(0.15);
+      }
+    }
+
+    @keyframes salirDelCorazon {
+      0% {
+        opacity: 0;
+        transform: translateY(160px) scale(0.18);
+        filter: blur(8px);
+      }
+      55% {
+        opacity: 1;
+        transform: translateY(-10px) scale(1.03);
+        filter: blur(0);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+        filter: blur(0);
+      }
+    }
+
+    @keyframes parpadear {
+      0%, 45% {
+        opacity: 1;
+      }
+      46%, 100% {
+        opacity: 0;
+      }
+    }
+
+    @keyframes caerPetalo {
+      0% {
+        transform: translate3d(0, -50px, 0) rotate(0deg);
+      }
+      100% {
+        transform: translate3d(var(--x), 115vh, 0) rotate(720deg);
+      }
+    }
+
+    @keyframes flotarBrillo {
+      0%, 100% {
+        transform: translateY(0) scale(1);
+      }
+      50% {
+        transform: translateY(-22px) scale(1.6);
+      }
+    }
+
+    @keyframes flotarCorazon {
+      0%, 100% {
+        transform: translateY(0) rotate(-45deg) scale(1);
+      }
+      50% {
+        transform: translateY(-28px) rotate(-45deg) scale(1.12);
+      }
+    }
+
+    /* =========================
+       RESPONSIVE CELULAR
+    ========================== */
+
+    @media (max-width: 640px) {
+      #pantallaInicio {
+        padding: 18px;
+      }
+
+      .titulo-inicio {
+        margin-bottom: 16px;
+      }
+
+      .corazon-boton {
+        width: min(78vw, 285px);
+        height: min(70vw, 255px);
+      }
+
+      .texto-corazon {
+        top: 55%;
+        font-size: 1.08rem;
+      }
+
+      #pantallaCarta {
+        padding: 12px 8px 30px;
+      }
+
+      .escena-carta {
+        min-height: auto;
+        padding-top: 8px;
+      }
+
+      .carta {
+        width: 96vw;
+        padding: 18px;
+        border-radius: 20px;
+      }
+
+      .carta::before {
+        inset: 10px;
+        border-width: 4px;
+      }
+
+      .sello-corazon {
+        top: 14px;
+        left: 16px;
+        transform: scale(0.72) rotate(-12deg);
+        transform-origin: top left;
+      }
+
+      .lazo {
+        top: 10px;
+        right: 10px;
+        transform: scale(0.72) rotate(8deg);
+        transform-origin: top right;
+      }
+
+      .para-ti {
+        margin-top: 62px;
+        margin-bottom: 16px;
+      }
+
+      .subtitulo-carta {
+        margin-bottom: 18px;
+      }
+
+      .dedicatoria-final {
+        margin-top: 24px;
+        padding: 19px 14px;
+        border-radius: 22px;
+      }
+    }
+
+    @media (max-width: 390px) {
+      .titulo-inicio h1 {
+        font-size: 2.1rem;
+      }
+
+      .mensaje-escrito {
+        font-size: 1.24rem;
+      }
+
+      .firma {
+        font-size: 1.35rem;
+      }
+
+      .dedicatoria-final h2 {
+        font-size: 1.65rem;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="fondo-romantico"></div>
+  <div id="brillos" class="brillos"></div>
+  <div id="petalos" class="petalos"></div>
+
+  <section id="pantallaInicio" class="pantalla">
+    <div class="inicio-contenido">
+      <div class="titulo-inicio">
+        <h1>Para Ann</h1>
+        <p>
+          Edgar preparó algo especial para ti,
+          hecho con todo su amor.
+        </p>
+      </div>
+
+      <div id="corazonBoton" class="corazon-boton">
+        <div class="halo-corazon"></div>
+
+        <svg class="corazon-svg" viewBox="0 0 512 512" aria-hidden="true">
+          <defs>
+            <linearGradient id="gradienteCorazon" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#ff6fa9"/>
+              <stop offset="42%" stop-color="#f0004f"/>
+              <stop offset="100%" stop-color="#a9001d"/>
+            </linearGradient>
+
+            <radialGradient id="brilloCorazon" cx="35%" cy="26%" r="44%">
+              <stop offset="0%" stop-color="#ffffff" stop-opacity="0.95"/>
+              <stop offset="42%" stop-color="#ffffff" stop-opacity="0.28"/>
+              <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
+            </radialGradient>
+          </defs>
+
+          <path
+            class="forma-corazon-svg"
+            d="M256 455
+               C246 445 55 287 55 163
+               C55 90 109 40 178 40
+               C219 40 245 62 256 88
+               C267 62 293 40 334 40
+               C403 40 457 90 457 163
+               C457 287 266 445 256 455Z"
+          />
+
+          <path
+            class="brillo-corazon-svg"
+            d="M166 98
+               C117 112 96 161 107 207
+               C125 177 154 153 194 144
+               C214 139 222 116 207 103
+               C197 95 181 94 166 98Z"
+          />
+
+          <ellipse
+            class="brillo-corazon-svg-2"
+            cx="185"
+            cy="151"
+            rx="26"
+            ry="18"
+            transform="rotate(-25 185 151)"
+          />
+        </svg>
+
+        <div class="texto-corazon">Tócame</div>
+      </div>
+
+      <div class="ayuda-inicio">Abre el corazón para ver tu sorpresa ✨</div>
+    </div>
+  </section>
+
+  <section id="pantallaCarta" class="pantalla">
+    <div class="escena-carta">
+      <article class="carta">
+        <div class="textura-papel"></div>
+
+        <div class="sello-corazon">
+          <div class="mini-forma"></div>
+        </div>
+
+        <div class="lazo">
+          <div class="centro-lazo"></div>
+          <div class="cola1"></div>
+          <div class="cola2"></div>
+        </div>
+
+        <div class="contenido-carta">
+          <div class="para-ti">Para ti:</div>
+          <div class="subtitulo-carta">Una carta desde mi corazón</div>
+
+          <div class="mensaje-escrito">
+            <span id="textoEscrito"></span><span id="cursor" class="cursor"></span>
+          </div>
+
+          <div id="firma" class="firma">Con amor, Edgar ❤️</div>
+
+          <div class="dedicatoria-final">
+            <h2>Feliz aniversario, Ann</h2>
+            <p>
+              Cada día contigo es un regalo. Gracias por estar en mi vida
+              y por hacer mi mundo más bonito.
+              <br><br>
+              Cada 18 es nuestro día 💖
+            </p>
+          </div>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <script>
+    const CONFIG = {
+      nombreElla: "Ann",
+      nombreTuyo: "Edgar",
+      diaAniversario: "18",
+      textoCarta:
+`Quería regalarte algo diferente,
+algo que saliera de mi corazón
+y llegara directo al tuyo.
+
+Gracias por cada sonrisa,
+por cada momento bonito
+y por hacer que mis días
+se sientan más especiales.
+
+No sé cómo explicar todo lo que
+significas para mí, pero quiero
+que sepas que tenerte en mi vida
+es una de las cosas más lindas
+que me han pasado.
+
+Este detalle es pequeño,
+pero está hecho con todo mi amor.`
+    };
+
+    const pantallaInicio = document.getElementById("pantallaInicio");
+    const pantallaCarta = document.getElementById("pantallaCarta");
+    const corazonBoton = document.getElementById("corazonBoton");
+    const brillos = document.getElementById("brillos");
+    const petalos = document.getElementById("petalos");
+    const textoEscrito = document.getElementById("textoEscrito");
+    const cursor = document.getElementById("cursor");
+    const firma = document.getElementById("firma");
+
+    let abierto = false;
+
+    function crearBrillos(cantidad) {
+      brillos.innerHTML = "";
+
+      for (let i = 0; i < cantidad; i++) {
+        const brillo = document.createElement("div");
+        brillo.className = "brillo-fondo";
+
+        brillo.style.left = Math.random() * 100 + "vw";
+        brillo.style.top = Math.random() * 100 + "vh";
+        brillo.style.setProperty("--duracion", (2.5 + Math.random() * 4) + "s");
+        brillo.style.setProperty("--delay", (Math.random() * 4) + "s");
+        brillo.style.setProperty("--opacidad", (0.35 + Math.random() * 0.65));
+
+        brillos.appendChild(brillo);
+      }
+    }
+
+    function crearPetalos(cantidad) {
+      petalos.innerHTML = "";
+
+      for (let i = 0; i < cantidad; i++) {
+        const petalo = document.createElement("div");
+        petalo.className = "petalo";
+
+        petalo.style.left = Math.random() * 100 + "vw";
+        petalo.style.setProperty("--s", (8 + Math.random() * 14) + "px");
+        petalo.style.setProperty("--d", (8 + Math.random() * 11) + "s");
+        petalo.style.setProperty("--delay", (Math.random() * 8) + "s");
+        petalo.style.setProperty("--x", (-90 + Math.random() * 180) + "px");
+        petalo.style.setProperty("--o", (0.42 + Math.random() * 0.5));
+
+        petalos.appendChild(petalo);
+      }
+    }
+
+    function crearCorazonesFlotantes(cantidad) {
+      for (let i = 0; i < cantidad; i++) {
+        const heart = document.createElement("div");
+        heart.className = "corazon-flotante";
+
+        const tam = 14 + Math.random() * 28;
+        heart.style.left = Math.random() * 100 + "vw";
+        heart.style.top = Math.random() * 100 + "vh";
+        heart.style.setProperty("--tam", tam + "px");
+        heart.style.setProperty("--dur", (4 + Math.random() * 5) + "s");
+        heart.style.setProperty("--delay", (Math.random() * 5) + "s");
+
+        document.body.appendChild(heart);
+      }
+    }
+
+    function explosionCorazon() {
+      const rect = corazonBoton.getBoundingClientRect();
+
+      const explosion = document.createElement("div");
+      explosion.className = "explosion";
+      explosion.style.left = rect.left + rect.width / 2 + "px";
+      explosion.style.top = rect.top + rect.height / 2 + "px";
+      document.body.appendChild(explosion);
+
+      const colores = ["#ff4f93", "#ffd88a", "#ffffff", "#ff8ab8", "#ff2f7d"];
+
+      for (let i = 0; i < 90; i++) {
+        const particula = document.createElement("div");
+        particula.className = "particula";
+
+        const angulo = Math.random() * Math.PI * 2;
+        const distancia = 90 + Math.random() * 260;
+        const x = Math.cos(angulo) * distancia;
+        const y = Math.sin(angulo) * distancia;
+
+        particula.style.setProperty("--x", x + "px");
+        particula.style.setProperty("--y", y + "px");
+        particula.style.setProperty("--tam", (4 + Math.random() * 8) + "px");
+        particula.style.setProperty("--rot", (Math.random() * 360) + "deg");
+        particula.style.setProperty("--color", colores[Math.floor(Math.random() * colores.length)]);
+
+        explosion.appendChild(particula);
+      }
+
+      setTimeout(() => {
+        explosion.remove();
+      }, 1400);
+    }
+
+    function escribirTexto(texto, velocidad = 32) {
+      textoEscrito.textContent = "";
+      firma.classList.remove("mostrar");
+      cursor.style.display = "inline-block";
+
+      let i = 0;
+
+      function escribir() {
+        if (i < texto.length) {
+          textoEscrito.textContent += texto.charAt(i);
+          i++;
+          setTimeout(escribir, velocidad);
+        } else {
+          cursor.style.display = "none";
+          firma.classList.add("mostrar");
+        }
+      }
+
+      escribir();
+    }
+
+    function abrirSorpresa() {
+      if (abierto) return;
+      abierto = true;
+
+      explosionCorazon();
+
+      corazonBoton.style.animation = "none";
+      corazonBoton.style.transform = "scale(1.22)";
+      corazonBoton.style.opacity = "0";
+      corazonBoton.style.transition = "all 0.8s ease";
+
+      setTimeout(() => {
+        pantallaInicio.classList.add("oculto");
+        pantallaCarta.style.display = "block";
+
+        const esMovil = window.innerWidth <= 640;
+        crearPetalos(esMovil ? 30 : 48);
+        escribirTexto(CONFIG.textoCarta, esMovil ? 24 : 30);
+
+        window.scrollTo({
+          top: 0,
+          behavior: "smooth"
+        });
+      }, 850);
+    }
+
+    corazonBoton.addEventListener("click", abrirSorpresa);
+
+    window.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        abrirSorpresa();
+      }
+    });
+
+    crearBrillos(55);
+    crearCorazonesFlotantes(12);
+  </script>
+</body>
+</html>
